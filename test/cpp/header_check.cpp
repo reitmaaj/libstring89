@@ -3,21 +3,21 @@
 
 #include <cstddef>
 
-#include "str89.h"
+#include "string89.h"
 
-static_assert(sizeof(str89_view) == sizeof(void *) + sizeof(std::size_t),
-              "str89_view layout");
-static_assert(sizeof(str89) == sizeof(void *) + sizeof(std::size_t),
-              "str89 layout");
-static_assert(sizeof(str89_buf) ==
+static_assert(sizeof(string89_view) == sizeof(void *) + sizeof(std::size_t),
+              "string89_view layout");
+static_assert(sizeof(string89) == sizeof(void *) + sizeof(std::size_t),
+              "string89 layout");
+static_assert(sizeof(string89_buf) ==
                   sizeof(void *) + 2 * sizeof(std::size_t),
-              "str89_buf layout");
+              "string89_buf layout");
 
 int main()
 {
-    str89 s;
+    string89 s;
 
-    str89_init(&s);
+    string89_init(&s);
     if (s.data == nullptr)
     {
         if (s.len == 0)

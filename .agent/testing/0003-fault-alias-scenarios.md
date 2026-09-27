@@ -6,13 +6,13 @@ SCENARIO exhaustive injected allocation failure
   GIVEN a deterministic fault allocator that fails the Nth allocation
   WHEN each allocating API is called with N = 1, 2, 3, ... until the call
     succeeds with no injected failure
-  THEN every failing call returns `STR89_ENOMEM`, leaves logical content,
+  THEN every failing call returns `STRING89_ENOMEM`, leaves logical content,
     `len`, and `cap` unchanged, owns the original allocation exactly once,
     and leaks nothing
 
 SCENARIO take performs no allocation
   GIVEN a buffer with content
-  WHEN `str89_take` is called with the fault allocator armed to fail
+  WHEN `string89_take` is called with the fault allocator armed to fail
   THEN the call succeeds and the allocator call counters do not change
 
 ## Aliasing
@@ -48,7 +48,7 @@ SCENARIO overflow paths
   GIVEN crafted lengths and offsets near `SIZE_MAX`
   WHEN length addition, offset plus length, capacity growth multiplication,
     and allocation size computation overflow
-  THEN the result is `STR89_ERANGE`, no allocator call occurs, and no state
+  THEN the result is `STRING89_ERANGE`, no allocator call occurs, and no state
     changes
 
 ## Reference model
@@ -59,7 +59,7 @@ SCENARIO valid operation sequences
     `replace`, `clear`, `reserve`, and `take` operations are applied to both
     the model and a real buffer
   THEN after every operation the bytes and length match, the buffer validates
-    under `libu89`, and `len <= cap`
+    under `libunicode89`, and `len <= cap`
 
 SCENARIO invalid operation sequences
   GIVEN random operations that choose continuation-byte offsets, oversized

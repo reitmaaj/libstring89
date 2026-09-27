@@ -1,14 +1,14 @@
 /* test_equal_compare.c - byte-exact equality and lexicographic ordering. */
 
-#include "str89_test.h"
+#include "string89_test.h"
 
-static str89_view view_of_bytes(const unsigned char *b, size_t n)
+static string89_view view_of_bytes(const unsigned char *b, size_t n)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
-    r = str89_view_init(&v, b, n);
-    str89_test_check_status(r, STR89_OK, "equal: view accepted");
+    r = string89_view_init(&v, b, n);
+    string89_test_check_status(r, STRING89_OK, "equal: view accepted");
     return v;
 }
 
@@ -22,32 +22,34 @@ static void test_equal_basic(void)
     static const unsigned char one = 0x00;
     static const unsigned char a_nul_b[] = {'a', 0x00, 'b'};
     static const unsigned char a_nul_c[] = {'a', 0x00, 'c'};
-    str89_view empty;
-    str89_view zero;
-    str89_view a;
-    str89_view b;
+    string89_view empty;
+    string89_view zero;
+    string89_view a;
+    string89_view b;
 
     empty = view_of_bytes(NULL, 0);
     zero = view_of_bytes(&one, 0);
-    str89_test_check(str89_view_equal(empty, empty) != 0, "equal: empty");
-    str89_test_check(str89_view_equal(empty, zero) != 0,
-                     "equal: empty vs zero-length storage");
+    string89_test_check(string89_view_equal(empty, empty) != 0, "equal: empty");
+    string89_test_check(string89_view_equal(empty, zero) != 0,
+                        "equal: empty vs zero-length storage");
 
     a = view_of_bytes(abc, 3);
-    str89_test_check(str89_view_equal(a, a) != 0, "equal: same object");
+    string89_test_check(string89_view_equal(a, a) != 0, "equal: same object");
     b = view_of_bytes(abc2, 3);
-    str89_test_check(str89_view_equal(a, b) != 0, "equal: same bytes");
+    string89_test_check(string89_view_equal(a, b) != 0, "equal: same bytes");
     b = view_of_bytes(abd, 3);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: last byte");
+    string89_test_check(string89_view_equal(a, b) == 0, "equal: last byte");
     b = view_of_bytes(ab, 2);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: length");
+    string89_test_check(string89_view_equal(a, b) == 0, "equal: length");
     b = view_of_bytes(zbc, 3);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: first byte");
+    string89_test_check(string89_view_equal(a, b) == 0, "equal: first byte");
 
     a = view_of_bytes(a_nul_b, 3);
     b = view_of_bytes(a_nul_c, 3);
-    str89_test_check(str89_view_equal(a, a) != 0, "equal: embedded NUL self");
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: embedded NUL diff");
+    string89_test_check(string89_view_equal(a, a) != 0,
+                        "equal: embedded NUL self");
+    string89_test_check(string89_view_equal(a, b) == 0,
+                        "equal: embedded NUL diff");
 }
 
 static void test_equal_no_transform(void)
@@ -58,23 +60,25 @@ static void test_equal_no_transform(void)
     static const unsigned char lower_a[] = "a";
     static const unsigned char sharp_s[] = {0xC3, 0x9F}; /* U+00DF */
     static const unsigned char ss[] = "ss";
-    str89_view a;
-    str89_view b;
+    string89_view a;
+    string89_view b;
 
     a = view_of_bytes(precomposed, 2);
     b = view_of_bytes(decomposed, 3);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: no normalization");
-    str89_test_check(str89_view_compare(a, b) != 0,
-                     "compare: no canonical equivalence");
+    string89_test_check(string89_view_equal(a, b) == 0,
+                        "equal: no normalization");
+    string89_test_check(string89_view_compare(a, b) != 0,
+                        "compare: no canonical equivalence");
 
     a = view_of_bytes(upper_a, 1);
     b = view_of_bytes(lower_a, 1);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: no case folding");
-    str89_test_check(str89_view_compare(a, b) < 0, "compare: A < a");
+    string89_test_check(string89_view_equal(a, b) == 0,
+                        "equal: no case folding");
+    string89_test_check(string89_view_compare(a, b) < 0, "compare: A < a");
 
     a = view_of_bytes(sharp_s, 2);
     b = view_of_bytes(ss, 2);
-    str89_test_check(str89_view_equal(a, b) == 0, "equal: sharp s != ss");
+    string89_test_check(string89_view_equal(a, b) == 0, "equal: sharp s != ss");
 }
 
 static void test_compare_basic(void)
@@ -86,13 +90,13 @@ static void test_compare_basic(void)
     static const unsigned char nul[] = {0x00};
     static const unsigned char one[] = {0x01};
     static const unsigned char euro[] = {0xE2, 0x82, 0xAC};
-    str89_view vempty;
-    str89_view va;
-    str89_view vaa;
-    str89_view vb;
-    str89_view vnul;
-    str89_view vone;
-    str89_view veuro;
+    string89_view vempty;
+    string89_view va;
+    string89_view vaa;
+    string89_view vb;
+    string89_view vnul;
+    string89_view vone;
+    string89_view veuro;
 
     vempty = view_of_bytes(empty, 0);
     va = view_of_bytes(a, 1);
@@ -102,14 +106,17 @@ static void test_compare_basic(void)
     vone = view_of_bytes(one, 1);
     veuro = view_of_bytes(euro, 3);
 
-    str89_test_check(str89_view_compare(vempty, vempty) == 0, "compare: empty");
-    str89_test_check(str89_view_compare(vempty, va) < 0, "compare: empty < a");
-    str89_test_check(str89_view_compare(va, vaa) < 0, "compare: a < aa");
-    str89_test_check(str89_view_compare(va, vb) < 0, "compare: a < b");
-    str89_test_check(str89_view_compare(va, vaa) < 0, "compare: prefix");
-    str89_test_check(str89_view_compare(vnul, vone) < 0, "compare: 00 < 01");
-    str89_test_check(str89_view_compare(va, veuro) < 0,
-                     "compare: ASCII < multibyte");
+    string89_test_check(string89_view_compare(vempty, vempty) == 0,
+                        "compare: empty");
+    string89_test_check(string89_view_compare(vempty, va) < 0,
+                        "compare: empty < a");
+    string89_test_check(string89_view_compare(va, vaa) < 0, "compare: a < aa");
+    string89_test_check(string89_view_compare(va, vb) < 0, "compare: a < b");
+    string89_test_check(string89_view_compare(va, vaa) < 0, "compare: prefix");
+    string89_test_check(string89_view_compare(vnul, vone) < 0,
+                        "compare: 00 < 01");
+    string89_test_check(string89_view_compare(va, veuro) < 0,
+                        "compare: ASCII < multibyte");
 }
 
 static void test_compare_laws(void)
@@ -119,7 +126,7 @@ static void test_compare_laws(void)
     static const unsigned char s2[] = "ab";
     static const unsigned char s3[] = {0x00, 0x41};
     static const unsigned char s4[] = {0xC3, 0xA9};
-    str89_view v[5];
+    string89_view v[5];
     int c;
     int d;
     int e;
@@ -135,26 +142,26 @@ static void test_compare_laws(void)
 
     for (i = 0; i < 5; i += 1)
     {
-        str89_test_check(str89_view_compare(v[i], v[i]) == 0,
-                         "compare: reflexive");
+        string89_test_check(string89_view_compare(v[i], v[i]) == 0,
+                            "compare: reflexive");
     }
     for (i = 0; i < 5; i += 1)
     {
         for (j = 0; j < 5; j += 1)
         {
-            c = str89_view_compare(v[i], v[j]);
-            d = str89_view_compare(v[j], v[i]);
+            c = string89_view_compare(v[i], v[j]);
+            d = string89_view_compare(v[j], v[i]);
             if (c < 0)
             {
-                str89_test_check(d > 0, "compare: antisymmetric");
+                string89_test_check(d > 0, "compare: antisymmetric");
             }
             if (c > 0)
             {
-                str89_test_check(d < 0, "compare: antisymmetric");
+                string89_test_check(d < 0, "compare: antisymmetric");
             }
             if (c == 0)
             {
-                str89_test_check(d == 0, "compare: antisymmetric");
+                string89_test_check(d == 0, "compare: antisymmetric");
             }
         }
     }
@@ -164,14 +171,14 @@ static void test_compare_laws(void)
         {
             for (k = 0; k < 5; k += 1)
             {
-                c = str89_view_compare(v[i], v[j]);
-                d = str89_view_compare(v[j], v[k]);
-                e = str89_view_compare(v[i], v[k]);
+                c = string89_view_compare(v[i], v[j]);
+                d = string89_view_compare(v[j], v[k]);
+                e = string89_view_compare(v[i], v[k]);
                 if (c <= 0)
                 {
                     if (d <= 0)
                     {
-                        str89_test_check(e <= 0, "compare: transitive");
+                        string89_test_check(e <= 0, "compare: transitive");
                     }
                 }
             }
@@ -185,5 +192,5 @@ int main(void)
     test_equal_no_transform();
     test_compare_basic();
     test_compare_laws();
-    return str89_test_report();
+    return string89_test_report();
 }

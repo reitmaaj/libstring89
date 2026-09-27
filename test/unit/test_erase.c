@@ -1,14 +1,14 @@
 /* test_erase.c - removal of scalar-aligned ranges. */
 
-#include "str89_test.h"
+#include "string89_test.h"
 
-static str89_view vbytes(const unsigned char *b, size_t n)
+static string89_view vbytes(const unsigned char *b, size_t n)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
-    r = str89_view_init(&v, b, n);
-    str89_test_check_status(r, STR89_OK, "erase: view accepted");
+    r = string89_view_init(&v, b, n);
+    string89_test_check_status(r, STRING89_OK, "erase: view accepted");
     return v;
 }
 
@@ -19,17 +19,17 @@ static const unsigned char mixed[] = {0x41, 0xE2, 0x82, 0xAC, 0xF0,
 static void erase_case(size_t offset, size_t len, const unsigned char *want,
                        size_t wlen, const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
-    str89_test_check_status(r, STR89_OK, what);
-    r = str89_buf_erase(&b, offset, len);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, wlen, what);
-    str89_buf_free(&b, NULL);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
+    string89_test_check_status(r, STRING89_OK, what);
+    r = string89_buf_erase(&b, offset, len);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, wlen, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void test_erase_shapes(void)
@@ -60,40 +60,41 @@ static void test_erase_shapes(void)
 
 static void test_erase_rejects(void)
 {
-    str89_buf b;
+    string89_buf b;
     size_t len;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
-    str89_test_check_status(r, STR89_OK, "erase reject: setup");
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
+    string89_test_check_status(r, STRING89_OK, "erase reject: setup");
     len = b.len;
 
-    r = str89_buf_erase(&b, 2, 1);
-    str89_test_check_status(r, STR89_EBOUND, "erase: start inside scalar");
-    r = str89_buf_erase(&b, 2, 0);
-    str89_test_check_status(r, STR89_EBOUND, "erase: zero inside scalar");
-    r = str89_buf_erase(&b, 1, 2);
-    str89_test_check_status(r, STR89_EBOUND, "erase: end inside scalar");
-    r = str89_buf_erase(&b, 0, 2);
-    str89_test_check_status(r, STR89_EBOUND, "erase: span splits scalar");
-    r = str89_buf_erase(&b, sizeof(mixed) + 1, 0);
-    str89_test_check_status(r, STR89_ERANGE, "erase: offset past end");
-    r = str89_buf_erase(&b, 1, sizeof(mixed));
-    str89_test_check_status(r, STR89_ERANGE, "erase: length past end");
-    r = str89_buf_erase(&b, STR89_NPOS, 1);
-    str89_test_check_status(r, STR89_ERANGE, "erase: SIZE_MAX offset");
-    r = str89_buf_erase(&b, 1, STR89_NPOS);
-    str89_test_check_status(r, STR89_ERANGE, "erase: SIZE_MAX length");
-    str89_test_check(b.len == len, "erase: rejection leaves len");
-    str89_test_view_is(str89_buf_view(&b), mixed, sizeof(mixed),
-                       "erase: rejection leaves content");
-    str89_buf_free(&b, NULL);
+    r = string89_buf_erase(&b, 2, 1);
+    string89_test_check_status(r, STRING89_EBOUND,
+                               "erase: start inside scalar");
+    r = string89_buf_erase(&b, 2, 0);
+    string89_test_check_status(r, STRING89_EBOUND, "erase: zero inside scalar");
+    r = string89_buf_erase(&b, 1, 2);
+    string89_test_check_status(r, STRING89_EBOUND, "erase: end inside scalar");
+    r = string89_buf_erase(&b, 0, 2);
+    string89_test_check_status(r, STRING89_EBOUND, "erase: span splits scalar");
+    r = string89_buf_erase(&b, sizeof(mixed) + 1, 0);
+    string89_test_check_status(r, STRING89_ERANGE, "erase: offset past end");
+    r = string89_buf_erase(&b, 1, sizeof(mixed));
+    string89_test_check_status(r, STRING89_ERANGE, "erase: length past end");
+    r = string89_buf_erase(&b, STRING89_NPOS, 1);
+    string89_test_check_status(r, STRING89_ERANGE, "erase: SIZE_MAX offset");
+    r = string89_buf_erase(&b, 1, STRING89_NPOS);
+    string89_test_check_status(r, STRING89_ERANGE, "erase: SIZE_MAX length");
+    string89_test_check(b.len == len, "erase: rejection leaves len");
+    string89_test_view_is(string89_buf_view(&b), mixed, sizeof(mixed),
+                          "erase: rejection leaves content");
+    string89_buf_free(&b, NULL);
 }
 
 int main(void)
 {
     test_erase_shapes();
     test_erase_rejects();
-    return str89_test_report();
+    return string89_test_report();
 }

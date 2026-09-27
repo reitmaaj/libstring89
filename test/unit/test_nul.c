@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#include "str89_test.h"
+#include "string89_test.h"
 
 static const unsigned char n1[] = {0x00};
 static const unsigned char n2[] = {'a', 0x00, 'b'};
@@ -15,57 +15,59 @@ static const unsigned char n6[] = {0xE2, 0x82, 0xAC, 0x00,
 static void exercise(const unsigned char *bytes, size_t len, const char *what)
 {
     unsigned char want[64];
-    str89_view v;
-    str89 s;
-    str89 s2;
-    str89 taken;
-    str89_buf b;
+    string89_view v;
+    string89 s;
+    string89 s2;
+    string89 taken;
+    string89_buf b;
     size_t at;
     int r;
 
-    r = str89_view_init(&v, bytes, len);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_view(v, what);
+    r = string89_view_init(&v, bytes, len);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_view(v, what);
 
-    str89_init(&s);
-    r = str89_from_view(&s, NULL, v);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_check(str89_view_equal(str89_view_of(&s), v) != 0, what);
+    string89_init(&s);
+    r = string89_from_view(&s, NULL, v);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_check(string89_view_equal(string89_view_of(&s), v) != 0,
+                        what);
 
-    str89_init(&s2);
-    r = str89_copy(&s2, NULL, &s);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_check(str89_view_equal(str89_view_of(&s2), v) != 0, what);
+    string89_init(&s2);
+    r = string89_copy(&s2, NULL, &s);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_check(string89_view_equal(string89_view_of(&s2), v) != 0,
+                        what);
 
-    r = str89_view_find(v, v, 0, &at);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_check(at == 0, what);
-    str89_test_check(str89_view_compare(v, v) == 0, what);
+    r = string89_view_find(v, v, 0, &at);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_check(at == 0, what);
+    string89_test_check(string89_view_compare(v, v) == 0, what);
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, v);
-    str89_test_check_status(r, STR89_OK, what);
-    r = str89_buf_append(&b, NULL, v);
-    str89_test_check_status(r, STR89_OK, what);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, v);
+    string89_test_check_status(r, STRING89_OK, what);
+    r = string89_buf_append(&b, NULL, v);
+    string89_test_check_status(r, STRING89_OK, what);
     memcpy(want, bytes, len);
     memcpy(want + len, bytes, len);
-    str89_test_view_is(str89_buf_view(&b), want, len * 2, what);
-    str89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, len * 2, what);
+    string89_test_valid_buf(&b, what);
 
-    r = str89_buf_erase(&b, 0, len);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_view_is(str89_buf_view(&b), want + len, len, what);
+    r = string89_buf_erase(&b, 0, len);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_view_is(string89_buf_view(&b), want + len, len, what);
 
-    str89_init(&taken);
-    r = str89_take(&taken, &b);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_view_is(str89_view_of(&taken), want + len, len, what);
-    str89_test_valid_str(&taken, what);
+    string89_init(&taken);
+    r = string89_take(&taken, &b);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_view_is(string89_view_of(&taken), want + len, len, what);
+    string89_test_valid_str(&taken, what);
 
-    str89_free(&s, NULL);
-    str89_free(&s2, NULL);
-    str89_free(&taken, NULL);
-    str89_buf_free(&b, NULL);
+    string89_free(&s, NULL);
+    string89_free(&s2, NULL);
+    string89_free(&taken, NULL);
+    string89_buf_free(&b, NULL);
 }
 
 int main(void)
@@ -76,5 +78,5 @@ int main(void)
     exercise(n4, sizeof(n4), "nul: last");
     exercise(n5, sizeof(n5), "nul: double");
     exercise(n6, sizeof(n6), "nul: multibyte");
-    return str89_test_report();
+    return string89_test_report();
 }

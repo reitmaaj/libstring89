@@ -1,14 +1,14 @@
 /* test_insert.c - insertion at scalar boundaries. */
 
-#include "str89_test.h"
+#include "string89_test.h"
 
-static str89_view vbytes(const unsigned char *b, size_t n)
+static string89_view vbytes(const unsigned char *b, size_t n)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
-    r = str89_view_init(&v, b, n);
-    str89_test_check_status(r, STR89_OK, "insert: view accepted");
+    r = string89_view_init(&v, b, n);
+    string89_test_check_status(r, STRING89_OK, "insert: view accepted");
     return v;
 }
 
@@ -20,17 +20,17 @@ static void insert_case(size_t offset, const unsigned char *src, size_t slen,
                         const unsigned char *want, size_t wlen,
                         const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
-    str89_test_check_status(r, STR89_OK, what);
-    r = str89_buf_insert(&b, NULL, offset, vbytes(src, slen));
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, wlen, what);
-    str89_buf_free(&b, NULL);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
+    string89_test_check_status(r, STRING89_OK, what);
+    r = string89_buf_insert(&b, NULL, offset, vbytes(src, slen));
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, wlen, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void test_insert_at_boundaries(void)
@@ -62,34 +62,36 @@ static void test_insert_at_boundaries(void)
 
 static void test_insert_rejects(void)
 {
-    str89_buf b;
+    string89_buf b;
     size_t len;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
-    str89_test_check_status(r, STR89_OK, "insert reject: setup");
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(mixed, sizeof(mixed)));
+    string89_test_check_status(r, STRING89_OK, "insert reject: setup");
     len = b.len;
 
-    r = str89_buf_insert(&b, NULL, 2, vbytes((const unsigned char *)"Z", 1));
-    str89_test_check_status(r, STR89_EBOUND, "insert: inside 3-byte scalar");
-    r = str89_buf_insert(&b, NULL, 5, vbytes((const unsigned char *)"Z", 1));
-    str89_test_check_status(r, STR89_EBOUND, "insert: inside 4-byte scalar");
-    r = str89_buf_insert(&b, NULL, sizeof(mixed) + 1,
-                         vbytes((const unsigned char *)"Z", 1));
-    str89_test_check_status(r, STR89_ERANGE, "insert: offset past end");
-    r = str89_buf_insert(&b, NULL, STR89_NPOS,
-                         vbytes((const unsigned char *)"Z", 1));
-    str89_test_check_status(r, STR89_ERANGE, "insert: SIZE_MAX offset");
-    str89_test_check(b.len == len, "insert: rejection leaves len");
-    str89_test_view_is(str89_buf_view(&b), mixed, sizeof(mixed),
-                       "insert: rejection leaves content");
-    str89_buf_free(&b, NULL);
+    r = string89_buf_insert(&b, NULL, 2, vbytes((const unsigned char *)"Z", 1));
+    string89_test_check_status(r, STRING89_EBOUND,
+                               "insert: inside 3-byte scalar");
+    r = string89_buf_insert(&b, NULL, 5, vbytes((const unsigned char *)"Z", 1));
+    string89_test_check_status(r, STRING89_EBOUND,
+                               "insert: inside 4-byte scalar");
+    r = string89_buf_insert(&b, NULL, sizeof(mixed) + 1,
+                            vbytes((const unsigned char *)"Z", 1));
+    string89_test_check_status(r, STRING89_ERANGE, "insert: offset past end");
+    r = string89_buf_insert(&b, NULL, STRING89_NPOS,
+                            vbytes((const unsigned char *)"Z", 1));
+    string89_test_check_status(r, STRING89_ERANGE, "insert: SIZE_MAX offset");
+    string89_test_check(b.len == len, "insert: rejection leaves len");
+    string89_test_view_is(string89_buf_view(&b), mixed, sizeof(mixed),
+                          "insert: rejection leaves content");
+    string89_buf_free(&b, NULL);
 }
 
 int main(void)
 {
     test_insert_at_boundaries();
     test_insert_rejects();
-    return str89_test_report();
+    return string89_test_report();
 }

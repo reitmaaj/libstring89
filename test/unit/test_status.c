@@ -2,26 +2,27 @@
 
 #include <string.h>
 
-#include "str89_test.h"
+#include "string89_test.h"
 
 int main(void)
 {
-    str89_test_check(STR89_OK == 0, "status: OK is zero");
-    str89_test_check(STR89_EINVAL < 0, "status: EINVAL negative");
-    str89_test_check(STR89_EBOUND < 0, "status: EBOUND negative");
+    string89_test_check(STRING89_OK == 0, "status: OK is zero");
+    string89_test_check(STRING89_EINVAL < 0, "status: EINVAL negative");
+    string89_test_check(STRING89_EBOUND < 0, "status: EBOUND negative");
 
-    str89_test_check(strcmp(str89_status_name(STR89_OK), "OK") == 0,
-                     "status: name OK");
-    str89_test_check(strcmp(str89_status_name(STR89_EUTF8), "EUTF8") == 0,
-                     "status: name EUTF8");
-    str89_test_check(strcmp(str89_status_name((str89_status)9999), "UNKNOWN") ==
-                         0,
-                     "status: name unknown");
+    string89_test_check(strcmp(string89_status_name(STRING89_OK), "OK") == 0,
+                        "status: name OK");
+    string89_test_check(strcmp(string89_status_name(STRING89_EUTF8), "EUTF8") ==
+                            0,
+                        "status: name EUTF8");
+    string89_test_check(
+        strcmp(string89_status_name((string89_status)9999), "UNKNOWN") == 0,
+        "status: name unknown");
 
-    str89_test_check(str89_status_message(STR89_OK) != NULL,
-                     "status: message OK");
-    str89_test_check(str89_status_message((str89_status)9999) != NULL,
-                     "status: message unknown");
+    string89_test_check(string89_status_message(STRING89_OK) != NULL,
+                        "status: message OK");
+    string89_test_check(string89_status_message((string89_status)9999) != NULL,
+                        "status: message unknown");
 
-    return str89_test_report();
+    return string89_test_report();
 }

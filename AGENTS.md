@@ -1,16 +1,16 @@
-# libstr89 — owning, validated UTF-8 strings for strict C89
+# libstring89 — owning, validated UTF-8 strings for strict C89
 
 A green-compliant, strict-C89 library for owning and editing validated UTF-8
-text. `libstr89` owns string storage, byte-offset editing, and exact byte
+text. `libstring89` owns string storage, byte-offset editing, and exact byte
 comparison/search; every Unicode fact (UTF-8 validity, scalar validity,
-encoding, boundaries) comes from the sibling `libu89`. It depends on no other
+encoding, boundaries) comes from the sibling `libunicode89`. It depends on no other
 sibling library.
 
 Three types:
 
-- `str89_view` — borrowed, validated UTF-8;
-- `str89` — owning, finalized, valid UTF-8;
-- `str89_buf` — owning, mutable, valid UTF-8 builder.
+- `string89_view` — borrowed, validated UTF-8;
+- `string89` — owning, finalized, valid UTF-8;
+- `string89_buf` — owning, mutable, valid UTF-8 builder.
 
 Strings preserve their exact UTF-8 byte representation: no normalization, no
 case folding, no locale, no collation, no NUL-termination requirement. Byte
@@ -24,9 +24,9 @@ length is explicit and embedded U+0000 is an ordinary scalar.
   driver (`just green` / `just check`).
 - **No Unicode codec**: `src/` contains no lead-byte classification,
   continuation checks, surrogate arithmetic, tables, normalization, or case
-  folding. `scripts/str89-audit.sh` enforces this and bans NUL-string APIs.
+  folding. `scripts/string89-audit.sh` enforces this and bans NUL-string APIs.
 - **Allocator external**: owning values never store their allocator; a NULL
-  `str89_alloc` means libc. The destruction allocator must match the
+  `string89_alloc` means libc. The destruction allocator must match the
   allocation allocator.
 - **Transactional mutators**: a failed mutation leaves the destination
   bit-for-bit unchanged.
@@ -34,11 +34,11 @@ length is explicit and embedded U+0000 is an ordinary scalar.
 
 ## Public contract
 
-- Public header `include/str89.h`; names are namespaced `str89_*`.
+- Public header `include/string89.h`; names are namespaced `string89_*`.
 - Offsets are UTF-8 byte offsets; splitting operations require scalar
   boundaries. Scalar boundaries are not grapheme boundaries: grapheme
-  semantics remain a `libu89` concern.
-- `str89_view_init` is the validation boundary: after it succeeds, a view
+  semantics remain a `libunicode89` concern.
+- `string89_view_init` is the validation boundary: after it succeeds, a view
   means validated Unicode text.
 
 ## `.agent` directory

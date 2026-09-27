@@ -1,69 +1,70 @@
-/* test_view.c - str89_view_init and view accessors. */
+/* test_view.c - string89_view_init and view accessors. */
 
-#include "str89_test.h"
+#include "string89_test.h"
 
 static void test_init_empty(void)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
     v.data = (const unsigned char *)"sentinel";
     v.len = 7;
-    r = str89_view_init(&v, NULL, 0);
-    str89_test_check_status(r, STR89_OK, "init: NULL/0 accepted");
-    str89_test_check(v.data == NULL, "init: NULL/0 data");
-    str89_test_check(v.len == 0, "init: NULL/0 len");
+    r = string89_view_init(&v, NULL, 0);
+    string89_test_check_status(r, STRING89_OK, "init: NULL/0 accepted");
+    string89_test_check(v.data == NULL, "init: NULL/0 data");
+    string89_test_check(v.len == 0, "init: NULL/0 len");
 }
 
 static void test_init_null_nonzero(void)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
     v.data = (const unsigned char *)"sentinel";
     v.len = 7;
-    r = str89_view_init(&v, NULL, 1);
-    str89_test_check_status(r, STR89_EINVAL, "init: NULL/1 rejected");
-    str89_test_check(v.len == 7, "init: NULL/1 out unchanged");
+    r = string89_view_init(&v, NULL, 1);
+    string89_test_check_status(r, STRING89_EINVAL, "init: NULL/1 rejected");
+    string89_test_check(v.len == 7, "init: NULL/1 out unchanged");
 }
 
 static void test_init_valid(void)
 {
     unsigned char buf[64];
     size_t n;
-    str89_view v;
+    string89_view v;
     int r;
 
     n = 0;
-    n = str89_test_put_cp(buf, n, 0x0000);
-    n = str89_test_put_cp(buf, n, 0x0041);
-    n = str89_test_put_cp(buf, n, 0x007F);
-    n = str89_test_put_cp(buf, n, 0x0080);
-    n = str89_test_put_cp(buf, n, 0x07FF);
-    n = str89_test_put_cp(buf, n, 0x0800);
-    n = str89_test_put_cp(buf, n, 0xD7FF);
-    n = str89_test_put_cp(buf, n, 0xE000);
-    n = str89_test_put_cp(buf, n, 0xFFFF);
-    n = str89_test_put_cp(buf, n, 0x10000);
-    n = str89_test_put_cp(buf, n, 0x10FFFF);
-    r = str89_view_init(&v, buf, n);
-    str89_test_check_status(r, STR89_OK, "init: scalar boundaries accepted");
-    str89_test_valid_view(v, "init: valid view is valid");
-    str89_test_check(v.data == buf, "init: view borrows input");
-    str89_test_check(v.len == n, "init: view length");
+    n = string89_test_put_cp(buf, n, 0x0000);
+    n = string89_test_put_cp(buf, n, 0x0041);
+    n = string89_test_put_cp(buf, n, 0x007F);
+    n = string89_test_put_cp(buf, n, 0x0080);
+    n = string89_test_put_cp(buf, n, 0x07FF);
+    n = string89_test_put_cp(buf, n, 0x0800);
+    n = string89_test_put_cp(buf, n, 0xD7FF);
+    n = string89_test_put_cp(buf, n, 0xE000);
+    n = string89_test_put_cp(buf, n, 0xFFFF);
+    n = string89_test_put_cp(buf, n, 0x10000);
+    n = string89_test_put_cp(buf, n, 0x10FFFF);
+    r = string89_view_init(&v, buf, n);
+    string89_test_check_status(r, STRING89_OK,
+                               "init: scalar boundaries accepted");
+    string89_test_valid_view(v, "init: valid view is valid");
+    string89_test_check(v.data == buf, "init: view borrows input");
+    string89_test_check(v.len == n, "init: view length");
 }
 
 static void check_reject(const unsigned char *bytes, size_t len,
                          const char *what)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
     v.data = (const unsigned char *)"sentinel";
     v.len = 7;
-    r = str89_view_init(&v, bytes, len);
-    str89_test_check_status(r, STR89_EUTF8, what);
-    str89_test_check(v.len == 7, "init: rejection leaves out unchanged");
+    r = string89_view_init(&v, bytes, len);
+    string89_test_check_status(r, STRING89_EUTF8, what);
+    string89_test_check(v.len == 7, "init: rejection leaves out unchanged");
 }
 
 static void test_init_invalid(void)
@@ -107,19 +108,19 @@ static void test_init_invalid(void)
 
 static void test_view_of(void)
 {
-    str89 s;
-    str89_buf b;
-    str89_view v;
+    string89 s;
+    string89_buf b;
+    string89_view v;
 
-    str89_init(&s);
-    v = str89_view_of(&s);
-    str89_test_check(v.data == NULL, "view_of: empty data");
-    str89_test_check(v.len == 0, "view_of: empty len");
+    string89_init(&s);
+    v = string89_view_of(&s);
+    string89_test_check(v.data == NULL, "view_of: empty data");
+    string89_test_check(v.len == 0, "view_of: empty len");
 
-    str89_buf_init(&b);
-    v = str89_buf_view(&b);
-    str89_test_check(v.data == NULL, "buf_view: empty data");
-    str89_test_check(v.len == 0, "buf_view: empty len");
+    string89_buf_init(&b);
+    v = string89_buf_view(&b);
+    string89_test_check(v.data == NULL, "buf_view: empty data");
+    string89_test_check(v.len == 0, "buf_view: empty len");
 }
 
 int main(void)
@@ -129,5 +130,5 @@ int main(void)
     test_init_valid();
     test_init_invalid();
     test_view_of();
-    return str89_test_report();
+    return string89_test_report();
 }

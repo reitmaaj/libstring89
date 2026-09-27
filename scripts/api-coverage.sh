@@ -1,5 +1,5 @@
 #!/bin/sh -eu
-# api-coverage.sh - every public str89_* function is named by a test.
+# api-coverage.sh - every public string89_* function is named by a test.
 #
 # The header is the API contract; the acceptance gate requires each public
 # function to have success and failure tests. This check proves only that a
@@ -7,7 +7,7 @@
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
-grep -o 'str89_[a-z_]*(' "$ROOT/include/str89.h" | sed 's/($//' | sort -u |
+grep -o 'string89_[a-z_]*(' "$ROOT/include/string89.h" | sed 's/($//' | sort -u |
     while read -r name; do
         case "$name" in
             *_fn)

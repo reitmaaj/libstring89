@@ -1,10 +1,11 @@
-/* alloc.c - allocator resolution and checked size arithmetic for libstr89. */
+/* alloc.c - allocator resolution and checked size arithmetic for libstring89.
+ */
 
 #include <stdlib.h>
 
-#include "str89_priv.h"
+#include "string89_priv.h"
 
-void *str89_priv_malloc(const str89_alloc *alloc, size_t size)
+void *string89_priv_malloc(const string89_alloc *alloc, size_t size)
 {
     void *p;
 
@@ -17,7 +18,7 @@ void *str89_priv_malloc(const str89_alloc *alloc, size_t size)
     return p;
 }
 
-void *str89_priv_realloc(const str89_alloc *alloc, void *ptr, size_t size)
+void *string89_priv_realloc(const string89_alloc *alloc, void *ptr, size_t size)
 {
     void *p;
 
@@ -30,7 +31,7 @@ void *str89_priv_realloc(const str89_alloc *alloc, void *ptr, size_t size)
     return p;
 }
 
-void str89_priv_free(const str89_alloc *alloc, void *ptr)
+void string89_priv_free(const string89_alloc *alloc, void *ptr)
 {
     if (alloc == NULL)
     {
@@ -40,17 +41,17 @@ void str89_priv_free(const str89_alloc *alloc, void *ptr)
     alloc->free_fn(alloc->ctx, ptr);
 }
 
-int str89_priv_add(size_t a, size_t b, size_t *out)
+int string89_priv_add(size_t a, size_t b, size_t *out)
 {
     size_t s;
 
     s = a + b;
     if (s < a)
     {
-        return STR89_ERANGE;
+        return STRING89_ERANGE;
     }
     *out = s;
-    return STR89_OK;
+    return STRING89_OK;
 }
 
 static size_t double_cap(size_t n)
@@ -60,10 +61,10 @@ static size_t double_cap(size_t n)
 
 static int too_big_to_double(size_t n)
 {
-    return (n > STR89_NPOS / 2);
+    return (n > STRING89_NPOS / 2);
 }
 
-size_t str89_priv_grow_cap(size_t cap, size_t need)
+size_t string89_priv_grow_cap(size_t cap, size_t need)
 {
     size_t n;
     int over;
@@ -85,8 +86,8 @@ size_t str89_priv_grow_cap(size_t cap, size_t need)
     return n;
 }
 
-int str89_priv_overlaps(const unsigned char *base, size_t len,
-                        const unsigned char *src)
+int string89_priv_overlaps(const unsigned char *base, size_t len,
+                           const unsigned char *src)
 {
     if (base == NULL)
     {
@@ -103,7 +104,7 @@ int str89_priv_overlaps(const unsigned char *base, size_t len,
     return 1;
 }
 
-int str89_priv_data_ok(const unsigned char *data, size_t len)
+int string89_priv_data_ok(const unsigned char *data, size_t len)
 {
     if (data == NULL)
     {

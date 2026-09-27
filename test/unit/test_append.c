@@ -2,15 +2,15 @@
 
 #include <string.h>
 
-#include "str89_test.h"
+#include "string89_test.h"
 
-static str89_view vbytes(const unsigned char *b, size_t n)
+static string89_view vbytes(const unsigned char *b, size_t n)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
-    r = str89_view_init(&v, b, n);
-    str89_test_check_status(r, STR89_OK, "append: view accepted");
+    r = string89_view_init(&v, b, n);
+    string89_test_check_status(r, STRING89_OK, "append: view accepted");
     return v;
 }
 
@@ -19,20 +19,20 @@ static void append_case(const unsigned char *init, size_t ilen,
                         const unsigned char *want, size_t wlen,
                         const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     int r;
 
-    str89_buf_init(&b);
+    string89_buf_init(&b);
     if (ilen != 0)
     {
-        r = str89_buf_append(&b, NULL, vbytes(init, ilen));
-        str89_test_check_status(r, STR89_OK, what);
+        r = string89_buf_append(&b, NULL, vbytes(init, ilen));
+        string89_test_check_status(r, STRING89_OK, what);
     }
-    r = str89_buf_append(&b, NULL, vbytes(src, slen));
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, wlen, what);
-    str89_buf_free(&b, NULL);
+    r = string89_buf_append(&b, NULL, vbytes(src, slen));
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, wlen, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void test_append_kinds(void)
@@ -71,37 +71,37 @@ static void test_append_realloc(void)
 {
     unsigned char fill[64];
     unsigned char want[128];
-    str89_buf b;
+    string89_buf b;
     size_t need;
     size_t i;
     size_t n;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, str89_test_cview("abc"));
-    str89_test_check_status(r, STR89_OK, "append realloc: setup");
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, string89_test_cview("abc"));
+    string89_test_check_status(r, STRING89_OK, "append realloc: setup");
     need = b.cap - b.len;
     for (i = 0; i < need; i += 1)
     {
         fill[i] = (unsigned char)('0' + (i % 10));
     }
-    r = str89_buf_append(&b, NULL, vbytes(fill, need));
-    str89_test_check_status(r, STR89_OK, "append realloc: fill");
-    str89_test_check(b.len == b.cap, "append realloc: at capacity");
+    r = string89_buf_append(&b, NULL, vbytes(fill, need));
+    string89_test_check_status(r, STRING89_OK, "append realloc: fill");
+    string89_test_check(b.len == b.cap, "append realloc: at capacity");
     memcpy(want, b.data, b.len);
     n = b.len;
     memcpy(want + n, b.data, b.len);
-    r = str89_buf_append(&b, NULL, str89_buf_view(&b));
-    str89_test_check_status(r, STR89_OK, "append realloc: self");
-    str89_test_valid_buf(&b, "append realloc: valid");
-    str89_test_view_is(str89_buf_view(&b), want, n * 2,
-                       "append realloc: bytes");
-    str89_buf_free(&b, NULL);
+    r = string89_buf_append(&b, NULL, string89_buf_view(&b));
+    string89_test_check_status(r, STRING89_OK, "append realloc: self");
+    string89_test_valid_buf(&b, "append realloc: valid");
+    string89_test_view_is(string89_buf_view(&b), want, n * 2,
+                          "append realloc: bytes");
+    string89_buf_free(&b, NULL);
 }
 
 int main(void)
 {
     test_append_kinds();
     test_append_realloc();
-    return str89_test_report();
+    return string89_test_report();
 }

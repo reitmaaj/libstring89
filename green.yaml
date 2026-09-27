@@ -9,12 +9,12 @@ project_roots:
     - include
 
 pure_functions:
-    - str89_priv_add
-    - str89_priv_grow_cap
-    - str89_priv_overlaps
-    - str89_status_name
-    - str89_status_message
-    - str89_priv_data_ok
+    - string89_priv_add
+    - string89_priv_grow_cap
+    - string89_priv_overlaps
+    - string89_status_name
+    - string89_status_message
+    - string89_priv_data_ok
     - double_cap
     - too_big_to_double
     - slice_at

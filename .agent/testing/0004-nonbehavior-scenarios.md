@@ -5,26 +5,26 @@
 SCENARIO scalar and sequence-length boundaries
   GIVEN encoded values at U+0000, U+0001, U+007F, U+0080, U+07FF, U+0800,
     U+D7FF, U+E000, U+FFFF, U+10000, U+10FFFF, and their neighbours
-  WHEN `str89_view_init` is called
-  THEN the result is `STR89_OK`
+  WHEN `string89_view_init` is called
+  THEN the result is `STRING89_OK`
 
 SCENARIO malformed corpus
   GIVEN lone continuations, overlong encodings, truncated sequences,
     surrogate encodings, values above U+10FFFF, bad prefixes with valid
     suffixes, and valid prefixes with bad suffixes
-  WHEN `str89_view_init` is called
-  THEN the result is `STR89_EUTF8`
+  WHEN `string89_view_init` is called
+  THEN the result is `STRING89_EUTF8`
 
-SCENARIO differential against libu89
+SCENARIO differential against libunicode89
   GIVEN random byte sequences and randomly corrupted valid sequences
-  WHEN `str89_view_init` is called
-  THEN it succeeds if and only if `u89_utf8_valid` succeeds
+  WHEN `string89_view_init` is called
+  THEN it succeeds if and only if `unicode89_utf8_valid` succeeds
 
 ## Guard pages
 
 SCENARIO no over-read
   GIVEN input bytes placed so that the final byte abuts an inaccessible page
-  WHEN `str89_view_init`, equality, ordering, search, subview, append, and set
+  WHEN `string89_view_init`, equality, ordering, search, subview, append, and set
     are exercised, including a multibyte scalar ending at the last accessible
     byte
   THEN no access beyond the reported length occurs
@@ -41,6 +41,6 @@ SCENARIO C89, C23, and C++23
 
 SCENARIO 32-bit target
   GIVEN the same sources and the strict C89 flag set
-  WHEN built and tested with `-m32` against the 32-bit libu89 archive
+  WHEN built and tested with `-m32` against the 32-bit libunicode89 archive
   THEN the library builds warning-free and the smoke, unit, fault, model,
     and corpus suites all pass

@@ -2,21 +2,21 @@
 
 #include <string.h>
 
-#include "str89_test.h"
+#include "string89_test.h"
 
 static const unsigned char base[] = "abcdef";
 
-static str89_view vbytes(const unsigned char *b, size_t n)
+static string89_view vbytes(const unsigned char *b, size_t n)
 {
-    str89_view v;
+    string89_view v;
     int r;
 
-    r = str89_view_init(&v, b, n);
-    str89_test_check_status(r, STR89_OK, "alias: view accepted");
+    r = string89_view_init(&v, b, n);
+    string89_test_check_status(r, STRING89_OK, "alias: view accepted");
     return v;
 }
 
-static void fill_to_cap(str89_buf *b)
+static void fill_to_cap(string89_buf *b)
 {
     unsigned char fill[64];
     size_t need;
@@ -32,11 +32,11 @@ static void fill_to_cap(str89_buf *b)
     {
         fill[i] = (unsigned char)('0' + (i % 10));
     }
-    r = str89_buf_append(b, NULL, vbytes(fill, need));
-    str89_test_check_status(r, STR89_OK, "alias: fill");
+    r = string89_buf_append(b, NULL, vbytes(fill, need));
+    string89_test_check_status(r, STRING89_OK, "alias: fill");
 }
 
-static void snapshot(const str89_buf *b, unsigned char *out, size_t *n)
+static void snapshot(const string89_buf *b, unsigned char *out, size_t *n)
 {
     *n = b->len;
     if (*n != 0)
@@ -45,9 +45,9 @@ static void snapshot(const str89_buf *b, unsigned char *out, size_t *n)
     }
 }
 
-static str89_view subview(const str89_buf *b, size_t start, size_t len)
+static string89_view subview(const string89_buf *b, size_t start, size_t len)
 {
-    str89_view v;
+    string89_view v;
 
     v.data = b->data + start;
     v.len = len;
@@ -57,16 +57,16 @@ static str89_view subview(const str89_buf *b, size_t start, size_t len)
 static void append_alias_case(size_t start, size_t len, int force,
                               const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     unsigned char snap[512];
     unsigned char want[1024];
     size_t n;
-    str89_view v;
+    string89_view v;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
-    str89_test_check_status(r, STR89_OK, what);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
+    string89_test_check_status(r, STRING89_OK, what);
     if (force != 0)
     {
         fill_to_cap(&b);
@@ -75,26 +75,26 @@ static void append_alias_case(size_t start, size_t len, int force,
     v = subview(&b, start, len);
     memcpy(want, snap, n);
     memcpy(want + n, snap + start, len);
-    r = str89_buf_append(&b, NULL, v);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, n + len, what);
-    str89_buf_free(&b, NULL);
+    r = string89_buf_append(&b, NULL, v);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, n + len, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void insert_alias_case(size_t at, size_t start, size_t len, int force,
                               const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     unsigned char snap[512];
     unsigned char want[1024];
     size_t n;
-    str89_view v;
+    string89_view v;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
-    str89_test_check_status(r, STR89_OK, what);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
+    string89_test_check_status(r, STRING89_OK, what);
     if (force != 0)
     {
         fill_to_cap(&b);
@@ -104,26 +104,26 @@ static void insert_alias_case(size_t at, size_t start, size_t len, int force,
     memcpy(want, snap, at);
     memcpy(want + at, snap + start, len);
     memcpy(want + at + len, snap + at, n - at);
-    r = str89_buf_insert(&b, NULL, at, v);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, n + len, what);
-    str89_buf_free(&b, NULL);
+    r = string89_buf_insert(&b, NULL, at, v);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, n + len, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void replace_alias_case(size_t off, size_t rmlen, size_t start,
                                size_t len, int force, const char *what)
 {
-    str89_buf b;
+    string89_buf b;
     unsigned char snap[512];
     unsigned char want[1024];
     size_t n;
-    str89_view v;
+    string89_view v;
     int r;
 
-    str89_buf_init(&b);
-    r = str89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
-    str89_test_check_status(r, STR89_OK, what);
+    string89_buf_init(&b);
+    r = string89_buf_set(&b, NULL, vbytes(base, sizeof(base) - 1));
+    string89_test_check_status(r, STRING89_OK, what);
     if (force != 0)
     {
         fill_to_cap(&b);
@@ -133,11 +133,11 @@ static void replace_alias_case(size_t off, size_t rmlen, size_t start,
     memcpy(want, snap, off);
     memcpy(want + off, snap + start, len);
     memcpy(want + off + len, snap + off + rmlen, n - off - rmlen);
-    r = str89_buf_replace(&b, NULL, off, rmlen, v);
-    str89_test_check_status(r, STR89_OK, what);
-    str89_test_valid_buf(&b, what);
-    str89_test_view_is(str89_buf_view(&b), want, n - rmlen + len, what);
-    str89_buf_free(&b, NULL);
+    r = string89_buf_replace(&b, NULL, off, rmlen, v);
+    string89_test_check_status(r, STRING89_OK, what);
+    string89_test_valid_buf(&b, what);
+    string89_test_view_is(string89_buf_view(&b), want, n - rmlen + len, what);
+    string89_buf_free(&b, NULL);
 }
 
 static void test_append_alias(void)
@@ -193,5 +193,5 @@ int main(void)
     test_append_alias();
     test_insert_alias();
     test_replace_alias();
-    return str89_test_report();
+    return string89_test_report();
 }

@@ -3,7 +3,7 @@
 # Degrades to a notice when valgrind is unavailable.
 
 ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
-U89=${U89:-"$ROOT/../libu89"}
+UNICODE89=${UNICODE89:-"$ROOT/../libunicode89"}
 OUT="$ROOT/build"
 CC=${CC:-cc}
 
@@ -21,10 +21,10 @@ for t in "$ROOT"/test/smoke.c "$ROOT"/test/unit/test_*.c \
     "$ROOT"/test/fault/test_*.c "$ROOT"/test/model/test_*.c; do
     [ -e "$t" ] || continue
     name=$(basename "$t" .c)
-    "$CC" "$@" -Wno-unused-function -I"$ROOT/include" -I"$U89/include" \
+    "$CC" "$@" -Wno-unused-function -I"$ROOT/include" -I"$UNICODE89/include" \
         -I"$ROOT/src" -I"$ROOT/test/support" -o "$OUT/$name" "$t" \
-        "$ROOT/test/support/str89_test.c" "$OUT/libstr89.a" \
-        "$U89/build/libu89.a"
+        "$ROOT/test/support/string89_test.c" "$OUT/libstring89.a" \
+        "$UNICODE89/build/libunicode89.a"
     valgrind --error-exitcode=1 --leak-check=full --quiet "$OUT/$name"
 done
 echo "valgrind: ok"

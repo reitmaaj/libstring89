@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#include "str89_priv.h"
+#include "string89_priv.h"
 
 static const unsigned char *slice_at(const unsigned char *base, size_t offset)
 {
@@ -35,7 +35,7 @@ static int sign_of(int c)
     return 0;
 }
 
-static int common_prefix(str89_view a, str89_view b, size_t n)
+static int common_prefix(string89_view a, string89_view b, size_t n)
 {
     int c;
 
@@ -61,48 +61,49 @@ static int length_order(size_t a, size_t b)
     return 0;
 }
 
-int str89_view_init(str89_view *out, const unsigned char *data, size_t len)
+int string89_view_init(string89_view *out, const unsigned char *data,
+                       size_t len)
 {
     int ok;
-    str89_view v;
+    string89_view v;
 
-    ok = str89_priv_data_ok(data, len);
+    ok = string89_priv_data_ok(data, len);
     if (ok == 0)
     {
-        return STR89_EINVAL;
+        return STRING89_EINVAL;
     }
-    ok = u89_utf8_valid(data, len);
+    ok = unicode89_utf8_valid(data, len);
     if (ok == 0)
     {
-        return STR89_EUTF8;
+        return STRING89_EUTF8;
     }
     v.data = data;
     v.len = len;
     *out = v;
-    return STR89_OK;
+    return STRING89_OK;
 }
 
-str89_view str89_view_of(const str89 *s)
+string89_view string89_view_of(const string89 *s)
 {
-    str89_view v;
+    string89_view v;
 
     v.data = s->data;
     v.len = s->len;
     return v;
 }
 
-str89_view str89_buf_view(const str89_buf *s)
+string89_view string89_buf_view(const string89_buf *s)
 {
-    str89_view v;
+    string89_view v;
 
     v.data = s->data;
     v.len = s->len;
     return v;
 }
 
-int str89_view_is_boundary(str89_view s, size_t offset)
+int string89_view_is_boundary(string89_view s, size_t offset)
 {
-    u89_status st;
+    unicode89_status st;
 
     if (offset == 0)
     {
@@ -116,47 +117,48 @@ int str89_view_is_boundary(str89_view s, size_t offset)
     {
         return 0;
     }
-    st = u89_utf8_prev(s.data, s.len, offset, NULL, NULL);
-    if (st == U89_OK)
+    st = unicode89_utf8_prev(s.data, s.len, offset, NULL, NULL);
+    if (st == UNICODE89_OK)
     {
         return 1;
     }
     return 0;
 }
 
-int str89_view_sub(str89_view s, size_t offset, size_t len, str89_view *out)
+int string89_view_sub(string89_view s, size_t offset, size_t len,
+                      string89_view *out)
 {
     size_t end;
     int r;
     int b;
-    str89_view v;
+    string89_view v;
 
-    r = str89_priv_add(offset, len, &end);
-    if (r != STR89_OK)
+    r = string89_priv_add(offset, len, &end);
+    if (r != STRING89_OK)
     {
         return r;
     }
     if (end > s.len)
     {
-        return STR89_ERANGE;
+        return STRING89_ERANGE;
     }
-    b = str89_view_is_boundary(s, offset);
+    b = string89_view_is_boundary(s, offset);
     if (b == 0)
     {
-        return STR89_EBOUND;
+        return STRING89_EBOUND;
     }
-    b = str89_view_is_boundary(s, end);
+    b = string89_view_is_boundary(s, end);
     if (b == 0)
     {
-        return STR89_EBOUND;
+        return STRING89_EBOUND;
     }
     v.data = slice_at(s.data, offset);
     v.len = len;
     *out = v;
-    return STR89_OK;
+    return STRING89_OK;
 }
 
-int str89_view_equal(str89_view a, str89_view b)
+int string89_view_equal(string89_view a, string89_view b)
 {
     int c;
 
@@ -176,7 +178,7 @@ int str89_view_equal(str89_view a, str89_view b)
     return 0;
 }
 
-int str89_view_compare(str89_view a, str89_view b)
+int string89_view_compare(string89_view a, string89_view b)
 {
     size_t n;
     int c;
@@ -191,7 +193,7 @@ int str89_view_compare(str89_view a, str89_view b)
     return c;
 }
 
-static int match_at(str89_view haystack, str89_view needle, size_t at)
+static int match_at(string89_view haystack, string89_view needle, size_t at)
 {
     int c;
 
@@ -206,11 +208,11 @@ static int match_at(str89_view haystack, str89_view needle, size_t at)
 static int found_at(size_t at, size_t *offset)
 {
     *offset = at;
-    return STR89_OK;
+    return STRING89_OK;
 }
 
-int str89_view_find(str89_view haystack, str89_view needle, size_t from,
-                    size_t *offset)
+int string89_view_find(string89_view haystack, string89_view needle,
+                       size_t from, size_t *offset)
 {
     size_t i;
     int b;
@@ -219,12 +221,12 @@ int str89_view_find(str89_view haystack, str89_view needle, size_t from,
 
     if (from > haystack.len)
     {
-        return STR89_ERANGE;
+        return STRING89_ERANGE;
     }
-    b = str89_view_is_boundary(haystack, from);
+    b = string89_view_is_boundary(haystack, from);
     if (b == 0)
     {
-        return STR89_EBOUND;
+        return STRING89_EBOUND;
     }
     if (needle.len == 0)
     {
@@ -240,6 +242,6 @@ int str89_view_find(str89_view haystack, str89_view needle, size_t from,
             return r;
         }
     }
-    *offset = STR89_NPOS;
-    return STR89_OK;
+    *offset = STRING89_NPOS;
+    return STRING89_OK;
 }

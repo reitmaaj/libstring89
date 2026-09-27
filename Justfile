@@ -2,31 +2,31 @@ set shell := ["sh", "-eu", "-c"]
 
 CC := env_var_or_default("CC", "cc")
 GREEN := env_var_or_default("GREEN", "../green/.agent/tmp/build/green")
-U89 := env_var_or_default("U89", "../libu89")
-U89INC := U89 + "/include"
-U89LIB := U89 + "/build/libu89.a"
-U89LIB32 := U89 + "/build/32/libu89.a"
+UNICODE89 := env_var_or_default("UNICODE89", "../libunicode89")
+UNICODE89INC := UNICODE89 + "/include"
+UNICODE89LIB := UNICODE89 + "/build/libunicode89.a"
+UNICODE89LIB32 := UNICODE89 + "/build/32/libunicode89.a"
 
 STRICT := "-std=c89 -pedantic-errors -Wall -Wextra -Werror -Wconversion -Wsign-conversion -Wstrict-prototypes -Wmissing-prototypes -Wold-style-definition -Wundef -Wshadow -Wformat=2 -Wno-long-long"
 TESTFLAGS := "-Wno-unused-function"
-TESTINC := "-Iinclude -I" + U89INC + " -Isrc -Itest/support"
+TESTINC := "-Iinclude -I" + UNICODE89INC + " -Isrc -Itest/support"
 
-SRC := "src/str89_alloc.c src/str89_view.c src/str89_string.c src/str89_buf.c src/str89_status.c"
-LIB := "build/libstr89.a"
-LIB32 := "build/32/libstr89.a"
+SRC := "src/string89_alloc.c src/string89_view.c src/string89_string.c src/string89_buf.c src/string89_status.c"
+LIB := "build/libstring89.a"
+LIB32 := "build/32/libstring89.a"
 
 default: build
 
-# Build the sibling libu89 dependency (Unicode facts).
+# Build the sibling libunicode89 dependency (Unicode facts).
 deps:
-	cd {{U89}} && just build
+	cd {{UNICODE89}} && just build
 
-# Compile every library translation unit and archive libstr89.a.
+# Compile every library translation unit and archive libstring89.a.
 build: deps
 	mkdir -p build
 	@for f in {{SRC}}; do \
 	    name=$(basename "$f" .c); \
-	    {{CC}} {{STRICT}} -Iinclude -I{{U89INC}} -c "$f" -o "build/$name.o" || exit 1; \
+	    {{CC}} {{STRICT}} -Iinclude -I{{UNICODE89INC}} -c "$f" -o "build/$name.o" || exit 1; \
 	done
 	@objs=""; \
 	for f in build/*.o; do \
@@ -35,9 +35,9 @@ build: deps
 	rm -f {{LIB}}; \
 	ar rcs {{LIB}} $objs
 
-# Build the sibling libu89 dependency for ILP32.
+# Build the sibling libunicode89 dependency for ILP32.
 deps32:
-	cd {{U89}} && just build32
+	cd {{UNICODE89}} && just build32
 
 # Best-effort 32-bit library build; reports a skip when multilib is absent.
 build32: deps32
@@ -48,7 +48,7 @@ build32: deps32
 	fi; \
 	for f in {{SRC}}; do \
 	    name=$(basename "$f" .c); \
-	    {{CC}} {{STRICT}} -m32 -Iinclude -I{{U89INC}} -c "$f" -o "build/32/$name.o" || exit 1; \
+	    {{CC}} {{STRICT}} -m32 -Iinclude -I{{UNICODE89INC}} -c "$f" -o "build/32/$name.o" || exit 1; \
 	done; \
 	objs=""; \
 	for f in build/32/*.o; do \
@@ -62,20 +62,20 @@ build32: deps32
 test32: build32
 	@if [ ! -f {{LIB32}} ]; then exit 0; fi; \
 	{{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} -m32 \
-	    -o build/32/smoke test/smoke.c test/support/str89_test.c {{LIB32}} {{U89LIB32}} || exit 1; \
+	    -o build/32/smoke test/smoke.c test/support/string89_test.c {{LIB32}} {{UNICODE89LIB32}} || exit 1; \
 	./build/32/smoke || exit 1; \
 	for t in test/unit/test_*.c test/fault/test_*.c test/model/test_*.c test/corpus/test_*.c; do \
 	    [ -e "$t" ] || continue; \
 	    name=$(basename "$t" .c); \
 	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} -m32 \
-	        -o "build/32/$name" "$t" test/support/str89_test.c {{LIB32}} {{U89LIB32}} || exit 1; \
+	        -o "build/32/$name" "$t" test/support/string89_test.c {{LIB32}} {{UNICODE89LIB32}} || exit 1; \
 	    ./build/32/$name || exit 1; \
 	done
 
 # Smoke test first: one end-to-end path through the library.
 smoke: build
 	{{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
-	    -o build/smoke test/smoke.c test/support/str89_test.c {{LIB}} {{U89LIB}}
+	    -o build/smoke test/smoke.c test/support/string89_test.c {{LIB}} {{UNICODE89LIB}}
 	./build/smoke
 
 # Unit tests, one small program per concern.
@@ -84,7 +84,7 @@ unit: build
 	    [ -e "$t" ] || continue; \
 	    name=$(basename "$t" .c); \
 	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
-	        -o "build/$name" "$t" test/support/str89_test.c {{LIB}} {{U89LIB}} || exit 1; \
+	        -o "build/$name" "$t" test/support/string89_test.c {{LIB}} {{UNICODE89LIB}} || exit 1; \
 	    ./build/$name || exit 1; \
 	done
 
@@ -94,7 +94,7 @@ fault: build
 	    [ -e "$t" ] || continue; \
 	    name=$(basename "$t" .c); \
 	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
-	        -o "build/$name" "$t" test/support/str89_test.c {{LIB}} {{U89LIB}} || exit 1; \
+	        -o "build/$name" "$t" test/support/string89_test.c {{LIB}} {{UNICODE89LIB}} || exit 1; \
 	    ./build/$name || exit 1; \
 	done
 
@@ -104,33 +104,33 @@ model: build
 	    [ -e "$t" ] || continue; \
 	    name=$(basename "$t" .c); \
 	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
-	        -o "build/$name" "$t" test/support/str89_test.c {{LIB}} {{U89LIB}} || exit 1; \
+	        -o "build/$name" "$t" test/support/string89_test.c {{LIB}} {{UNICODE89LIB}} || exit 1; \
 	    ./build/$name || exit 1; \
 	done
 
-# UTF-8 validity corpus differential against libu89.
+# UTF-8 validity corpus differential against libunicode89.
 corpus: build
 	@for t in test/corpus/test_*.c; do \
 	    [ -e "$t" ] || continue; \
 	    name=$(basename "$t" .c); \
 	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
-	        -o "build/$name" "$t" test/support/str89_test.c {{LIB}} {{U89LIB}} || exit 1; \
+	        -o "build/$name" "$t" test/support/string89_test.c {{LIB}} {{UNICODE89LIB}} || exit 1; \
 	    ./build/$name || exit 1; \
 	done
 
 # Guard-page tests (POSIX mmap; excluded from the green source gate).
 guard: build
 	{{CC}} -std=c99 -pedantic-errors -Wall -Wextra -Werror {{TESTINC}} \
-	    -o build/guard test/guard/test_guard_pages.c test/support/str89_test.c \
-	    {{LIB}} {{U89LIB}}
+	    -o build/guard test/guard/test_guard_pages.c test/support/string89_test.c \
+	    {{LIB}} {{UNICODE89LIB}}
 	./build/guard
 
 # C++23 header compile checks (g++ and clang++).
 cpp-check:
 	mkdir -p build
-	g++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{U89INC}} \
+	g++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{UNICODE89INC}} \
 	    -c test/cpp/header_check.cpp -o build/header_check_gpp.o
-	clang++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{U89INC}} \
+	clang++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{UNICODE89INC}} \
 	    -c test/cpp/header_check.cpp -o build/header_check_clangpp.o
 
 # Run every fast suite (smoke first, then the rest).
@@ -157,7 +157,7 @@ green:
 
 # green-compliance gate plus the no-Unicode-codec and API-coverage audits.
 check: green
-	sh scripts/str89-audit.sh
+	sh scripts/string89-audit.sh
 	sh scripts/api-coverage.sh
 
 # Lint shell scripts and check C/header formatting.
@@ -172,7 +172,7 @@ lint:
 	    [ -e "$f" ] || continue; \
 	    clang-format --dry-run --Werror "$f" || { echo "needs formatting: $f"; exit 1; }; \
 	done
-	sh scripts/str89-audit.sh
+	sh scripts/string89-audit.sh
 	sh scripts/api-coverage.sh
 
 # Rewrite sources to canonical formatting.

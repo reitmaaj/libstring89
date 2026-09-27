@@ -1,6 +1,6 @@
-# 0001 — libstr89 stakeholders
+# 0001 — libstring89 stakeholders
 
-## JSON parser and builder authors (`libj89`)
+## JSON parser and builder authors (`libjson89`)
 
 AS a JSON parser/builder author
 I WANT strings and object keys stored as validated UTF-8 with explicit
@@ -11,7 +11,7 @@ storage, and I never need a parallel pointer/length/UTF-8 mechanism.
 Value gained: one string type; validation at the boundary; exact byte
 preservation; no `strlen()` truncation of keys; atomic mutation failure.
 
-## Protocol and storage authors (`libjrpc89`, future `libledger89`)
+## Protocol and storage authors (`libjsonrpc89`, future `libledger89`)
 
 AS a protocol/storage author
 I WANT an owning string type with an explicit allocator and transactional
