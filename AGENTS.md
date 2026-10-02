@@ -40,6 +40,9 @@ length is explicit and embedded U+0000 is an ordinary scalar.
   semantics remain a `libunicode89` concern.
 - `string89_view_init` is the validation boundary: after it succeeds, a view
   means validated Unicode text.
+- A source `string89_view` passed to a mutating `string89_buf` operation must
+  not refer into that buffer's own storage; internal movement within the
+  buffer remains overlap-safe.
 
 ## `.agent` directory
 
@@ -61,7 +64,8 @@ Use `just` for all actions: `just build`, `just smoke`, `just unit`,
 `just fault`, `just model`, `just corpus`, `just guard`, `just cpp-check`,
 `just test`, `just build32`, `just test32` (best-effort ILP32; skip cleanly
 without multilib), `just matrix`, `just sanitize`, `just valgrind`,
-`just green`, `just check`, `just lint`, `just format`, `just clean`.
+`just green`, `just check`, `just lint`, `just format`, `just clean`,
+`just portability`, `just stress`, `just ci`, `just ci-full`.
 
 ## Git
 

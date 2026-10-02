@@ -54,57 +54,8 @@ static void test_set_kinds(void)
     set_case(abc, 3, nul, 3, nul, 3, "set: embedded NUL");
 }
 
-static void test_set_self(void)
-{
-    string89_buf b;
-    string89_view whole;
-    string89_view prefix;
-    string89_view suffix;
-    string89_view interior;
-    int r;
-
-    string89_buf_init(&b);
-    r = string89_buf_set(&b, NULL, string89_test_cview("abcdef"));
-    string89_test_check_status(r, STRING89_OK, "set self: setup");
-
-    whole = string89_buf_view(&b);
-    r = string89_buf_set(&b, NULL, whole);
-    string89_test_check_status(r, STRING89_OK, "set self: whole");
-    string89_test_view_is(string89_buf_view(&b),
-                          (const unsigned char *)"abcdef", 6,
-                          "set self: whole bytes");
-
-    prefix.data = b.data;
-    prefix.len = 3;
-    r = string89_buf_set(&b, NULL, prefix);
-    string89_test_check_status(r, STRING89_OK, "set self: prefix");
-    string89_test_view_is(string89_buf_view(&b), (const unsigned char *)"abc",
-                          3, "set self: prefix bytes");
-
-    r = string89_buf_set(&b, NULL, string89_test_cview("abcdef"));
-    string89_test_check_status(r, STRING89_OK, "set self: reset");
-    suffix.data = b.data + 3;
-    suffix.len = 3;
-    r = string89_buf_set(&b, NULL, suffix);
-    string89_test_check_status(r, STRING89_OK, "set self: suffix");
-    string89_test_view_is(string89_buf_view(&b), (const unsigned char *)"def",
-                          3, "set self: suffix bytes");
-
-    r = string89_buf_set(&b, NULL, string89_test_cview("abcdef"));
-    string89_test_check_status(r, STRING89_OK, "set self: reset 2");
-    interior.data = b.data + 2;
-    interior.len = 2;
-    r = string89_buf_set(&b, NULL, interior);
-    string89_test_check_status(r, STRING89_OK, "set self: interior");
-    string89_test_view_is(string89_buf_view(&b), (const unsigned char *)"cd", 2,
-                          "set self: interior bytes");
-
-    string89_buf_free(&b, NULL);
-}
-
 int main(void)
 {
     test_set_kinds();
-    test_set_self();
     return string89_test_report();
 }

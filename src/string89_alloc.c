@@ -86,24 +86,6 @@ size_t string89_priv_grow_cap(size_t cap, size_t need)
     return n;
 }
 
-int string89_priv_overlaps(const unsigned char *base, size_t len,
-                           const unsigned char *src)
-{
-    if (base == NULL)
-    {
-        return 0;
-    }
-    if (src < base)
-    {
-        return 0;
-    }
-    if (src >= base + len)
-    {
-        return 0;
-    }
-    return 1;
-}
-
 int string89_priv_data_ok(const unsigned char *data, size_t len)
 {
     if (data == NULL)

@@ -243,14 +243,14 @@ static void fill_to_cap(string89_buf *b)
     string89_test_check_status(r, STRING89_OK, "fault: fill");
 }
 
-static void test_insert_alias_failures(void)
+static void test_insert_failures(void)
 {
+    static const unsigned char ext[] = "wxyz";
     string89_test_fault f;
     string89_buf b;
     unsigned char snap[256];
     size_t n;
     size_t cap;
-    string89_view src;
     int r;
     int done;
     long k;
@@ -267,12 +267,12 @@ static void test_insert_alias_failures(void)
         n = b.len;
         cap = b.cap;
         memcpy(snap, b.data, n);
-        src = string89_buf_view(&b);
         string89_test_fault_fail_next(&f, k);
-        r = string89_buf_insert(&b, &f.alloc, 3, src);
+        r = string89_buf_insert(&b, &f.alloc, 3, vbytes(ext, sizeof(ext) - 1));
         if (r == STRING89_OK)
         {
-            string89_test_check(b.len == n * 2, "fault insert: length");
+            string89_test_check(b.len == n + sizeof(ext) - 1,
+                                "fault insert: length");
             done = 1;
         }
         else
@@ -288,14 +288,14 @@ static void test_insert_alias_failures(void)
     string89_test_check(done != 0, "fault insert: success reached");
 }
 
-static void test_replace_alias_failures(void)
+static void test_replace_failures(void)
 {
+    static const unsigned char ext[] = "wxyz";
     string89_test_fault f;
     string89_buf b;
     unsigned char snap[256];
     size_t n;
     size_t cap;
-    string89_view src;
     int r;
     int done;
     long k;
@@ -312,12 +312,13 @@ static void test_replace_alias_failures(void)
         n = b.len;
         cap = b.cap;
         memcpy(snap, b.data, n);
-        src = string89_buf_view(&b);
         string89_test_fault_fail_next(&f, k);
-        r = string89_buf_replace(&b, &f.alloc, 1, 1, src);
+        r = string89_buf_replace(&b, &f.alloc, 1, 1,
+                                 vbytes(ext, sizeof(ext) - 1));
         if (r == STRING89_OK)
         {
-            string89_test_check(b.len == n - 1 + n, "fault replace: length");
+            string89_test_check(b.len == n - 1 + sizeof(ext) - 1,
+                                "fault replace: length");
             done = 1;
         }
         else
@@ -391,6 +392,39 @@ static void test_cross_allocator(void)
                         "cross: A no leak");
 }
 
+static void test_domain_lifecycle(void)
+{
+    string89_test_fault a;
+    string89_test_fault b;
+    string89 s;
+    string89_buf buf;
+    unsigned char *old;
+    size_t oldlen;
+    int r;
+
+    string89_test_fault_init(&a, 0xB3UL);
+    string89_test_fault_init(&b, 0xB4UL);
+    string89_init(&s);
+    string89_buf_init(&buf);
+    r = string89_buf_append(&buf, &a.alloc,
+                            vbytes((const unsigned char *)"grow", 4));
+    string89_test_check_status(r, STRING89_OK, "domain: allocate via A");
+    r = string89_buf_append(&buf, &a.alloc,
+                            vbytes((const unsigned char *)"-ing", 4));
+    string89_test_check_status(r, STRING89_OK, "domain: mutate via A");
+    old = buf.data;
+    oldlen = buf.len;
+    r = string89_take(&s, &buf);
+    string89_test_check_status(r, STRING89_OK, "domain: take");
+    string89_test_check(s.data == old, "domain: pointer preserved");
+    string89_test_check(s.len == oldlen, "domain: length preserved");
+    string89_free(&s, &a.alloc);
+    string89_test_check(a.bad_free == 0, "domain: A free clean");
+    string89_test_check(b.bad_free == 0, "domain: B untouched");
+    string89_test_check(string89_test_fault_leaked(&a) == 0,
+                        "domain: A no leak");
+}
+
 int main(void)
 {
     test_from_view_failures();
@@ -398,9 +432,10 @@ int main(void)
     test_reserve_failures();
     test_set_failures();
     test_append_failures();
-    test_insert_alias_failures();
-    test_replace_alias_failures();
+    test_insert_failures();
+    test_replace_failures();
     test_cp_failures();
     test_cross_allocator();
+    test_domain_lifecycle();
     return string89_test_report();
 }

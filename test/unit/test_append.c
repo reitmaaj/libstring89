@@ -69,6 +69,7 @@ static void test_append_kinds(void)
 
 static void test_append_realloc(void)
 {
+    static const unsigned char tail[] = "xyz";
     unsigned char fill[64];
     unsigned char want[128];
     string89_buf b;
@@ -90,11 +91,11 @@ static void test_append_realloc(void)
     string89_test_check(b.len == b.cap, "append realloc: at capacity");
     memcpy(want, b.data, b.len);
     n = b.len;
-    memcpy(want + n, b.data, b.len);
-    r = string89_buf_append(&b, NULL, string89_buf_view(&b));
-    string89_test_check_status(r, STRING89_OK, "append realloc: self");
+    memcpy(want + n, tail, sizeof(tail) - 1);
+    r = string89_buf_append(&b, NULL, vbytes(tail, sizeof(tail) - 1));
+    string89_test_check_status(r, STRING89_OK, "append realloc: external");
     string89_test_valid_buf(&b, "append realloc: valid");
-    string89_test_view_is(string89_buf_view(&b), want, n * 2,
+    string89_test_view_is(string89_buf_view(&b), want, n + sizeof(tail) - 1,
                           "append realloc: bytes");
     string89_buf_free(&b, NULL);
 }

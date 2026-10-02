@@ -4,16 +4,6 @@
 
 #include "string89_priv.h"
 
-static size_t alias_offset(const unsigned char *base, const unsigned char *src)
-{
-    return (size_t)(src - base);
-}
-
-static const unsigned char *shift_ptr(const unsigned char *base, size_t off)
-{
-    return base + off;
-}
-
 void string89_buf_init(string89_buf *s)
 {
     s->data = NULL;
@@ -62,32 +52,7 @@ int string89_buf_reserve(string89_buf *s, const string89_alloc *alloc,
     return STRING89_OK;
 }
 
-/* Copy an aliased source into a fresh temporary block. On success *tmp owns
- * the block and *from points at it. */
-static int copy_alias(const string89_alloc *alloc, string89_view src,
-                      unsigned char **tmp, const unsigned char **from)
-{
-    unsigned char *p;
-
-    p = string89_priv_malloc(alloc, src.len);
-    if (p == NULL)
-    {
-        return STRING89_ENOMEM;
-    }
-    memcpy(p, src.data, src.len);
-    *tmp = p;
-    *from = p;
-    return STRING89_OK;
-}
-
-static void drop_tmp(const string89_alloc *alloc, unsigned char *tmp)
-{
-    if (tmp != NULL)
-    {
-        string89_priv_free(alloc, tmp);
-    }
-}
-
+/* Move the tail right and copy in a non-overlapping external source. */
 static void insert_bytes(string89_buf *s, size_t offset,
                          const unsigned char *src, size_t n)
 {
@@ -100,11 +65,12 @@ static void insert_bytes(string89_buf *s, size_t offset,
     }
     if (n != 0)
     {
-        memmove(s->data + offset, src, n);
+        memcpy(s->data + offset, src, n);
     }
     s->len = s->len + n;
 }
 
+/* Remove [offset, offset + len) and splice in an external source. */
 static void replace_bytes(string89_buf *s, size_t offset, size_t len,
                           const unsigned char *src, size_t n)
 {
@@ -117,7 +83,7 @@ static void replace_bytes(string89_buf *s, size_t offset, size_t len,
     }
     if (n != 0)
     {
-        memmove(s->data + offset, src, n);
+        memcpy(s->data + offset, src, n);
     }
     s->len = s->len - len + n;
 }
@@ -125,30 +91,16 @@ static void replace_bytes(string89_buf *s, size_t offset, size_t len,
 int string89_buf_set(string89_buf *s, const string89_alloc *alloc,
                      string89_view src)
 {
-    int alias;
-    size_t off;
     int r;
-    const unsigned char *from;
 
-    alias = string89_priv_overlaps(s->data, s->len, src.data);
-    off = 0;
-    if (alias)
-    {
-        off = alias_offset(s->data, src.data);
-    }
     r = string89_buf_reserve(s, alloc, src.len);
     if (r != STRING89_OK)
     {
         return r;
     }
-    from = src.data;
-    if (alias)
-    {
-        from = shift_ptr(s->data, off);
-    }
     if (src.len != 0)
     {
-        memmove(s->data, from, src.len);
+        memcpy(s->data, src.data, src.len);
     }
     s->len = src.len;
     return STRING89_OK;
@@ -157,11 +109,8 @@ int string89_buf_set(string89_buf *s, const string89_alloc *alloc,
 int string89_buf_append(string89_buf *s, const string89_alloc *alloc,
                         string89_view src)
 {
-    int alias;
-    size_t off;
     size_t need;
     int r;
-    const unsigned char *from;
 
     if (src.len == 0)
     {
@@ -172,23 +121,12 @@ int string89_buf_append(string89_buf *s, const string89_alloc *alloc,
     {
         return r;
     }
-    alias = string89_priv_overlaps(s->data, s->len, src.data);
-    off = 0;
-    if (alias)
-    {
-        off = alias_offset(s->data, src.data);
-    }
     r = string89_buf_reserve(s, alloc, need);
     if (r != STRING89_OK)
     {
         return r;
     }
-    from = src.data;
-    if (alias)
-    {
-        from = shift_ptr(s->data, off);
-    }
-    memmove(s->data + s->len, from, src.len);
+    memcpy(s->data + s->len, src.data, src.len);
     s->len = need;
     return STRING89_OK;
 }
@@ -197,12 +135,9 @@ int string89_buf_insert(string89_buf *s, const string89_alloc *alloc,
                         size_t offset, string89_view src)
 {
     string89_view cur;
-    int alias;
     size_t need;
     int b;
     int r;
-    unsigned char *tmp;
-    const unsigned char *from;
 
     if (offset > s->len)
     {
@@ -223,25 +158,12 @@ int string89_buf_insert(string89_buf *s, const string89_alloc *alloc,
     {
         return r;
     }
-    tmp = NULL;
-    from = src.data;
-    alias = string89_priv_overlaps(s->data, s->len, src.data);
-    if (alias)
-    {
-        r = copy_alias(alloc, src, &tmp, &from);
-        if (r != STRING89_OK)
-        {
-            return r;
-        }
-    }
     r = string89_buf_reserve(s, alloc, need);
     if (r != STRING89_OK)
     {
-        drop_tmp(alloc, tmp);
         return r;
     }
-    insert_bytes(s, offset, from, src.len);
-    drop_tmp(alloc, tmp);
+    insert_bytes(s, offset, src.data, src.len);
     return STRING89_OK;
 }
 
@@ -290,10 +212,7 @@ int string89_buf_replace(string89_buf *s, const string89_alloc *alloc,
     size_t newlen;
     int r;
     int b;
-    int alias;
     string89_view cur;
-    unsigned char *tmp;
-    const unsigned char *from;
 
     r = string89_priv_add(offset, len, &end);
     if (r != STRING89_OK)
@@ -331,25 +250,12 @@ int string89_buf_replace(string89_buf *s, const string89_alloc *alloc,
     {
         return r;
     }
-    tmp = NULL;
-    from = src.data;
-    alias = string89_priv_overlaps(s->data, s->len, src.data);
-    if (alias)
-    {
-        r = copy_alias(alloc, src, &tmp, &from);
-        if (r != STRING89_OK)
-        {
-            return r;
-        }
-    }
     r = string89_buf_reserve(s, alloc, newlen);
     if (r != STRING89_OK)
     {
-        drop_tmp(alloc, tmp);
         return r;
     }
-    replace_bytes(s, offset, len, from, src.len);
-    drop_tmp(alloc, tmp);
+    replace_bytes(s, offset, len, src.data, src.len);
     return STRING89_OK;
 }
 

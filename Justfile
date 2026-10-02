@@ -125,13 +125,14 @@ guard: build
 	    {{LIB}} {{UNICODE89LIB}}
 	./build/guard
 
-# C++23 header compile checks (g++ and clang++).
+# C++23 header compile checks (g++ and clang++). Outputs live in build/cpp so
+# they never re-enter the library archive built from build/*.o.
 cpp-check:
-	mkdir -p build
+	mkdir -p build/cpp
 	g++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{UNICODE89INC}} \
-	    -c test/cpp/header_check.cpp -o build/header_check_gpp.o
+	    -c test/cpp/header_check.cpp -o build/cpp/header_check_gpp.o
 	clang++ -std=c++23 -pedantic-errors -Wall -Wextra -Werror -Iinclude -I{{UNICODE89INC}} \
-	    -c test/cpp/header_check.cpp -o build/header_check_clangpp.o
+	    -c test/cpp/header_check.cpp -o build/cpp/header_check_clangpp.o
 
 # Run every fast suite (smoke first, then the rest).
 test: smoke unit fault model corpus
@@ -148,6 +149,29 @@ sanitize:
 valgrind:
 	sh scripts/valgrind.sh
 
+# Portability tripwire: no nonportable pointer logic in production code.
+portability:
+	sh scripts/string89-portability-audit.sh
+
+# Extended deterministic model stress (CI/nightly; env-var driven seeds).
+stress: build
+	@for t in test/model/test_*.c; do \
+	    [ -e "$t" ] || continue; \
+	    name=$(basename "$t" .c); \
+	    {{CC}} {{STRICT}} {{TESTFLAGS}} {{TESTINC}} \
+	        -o "build/$name" "$t" test/support/string89_test.c {{LIB}} {{UNICODE89LIB}} || exit 1; \
+	    STRING89_MODEL_SEEDS=100000 "./build/$name" || exit 1; \
+	done
+
+# Developer CI gate: everything fast.
+ci: lint build test guard cpp-check check portability api-convention error-convention
+
+# Full CI gate: adds the compiler matrix, sanitizers, valgrind, ILP32, stress.
+ci-full: ci matrix sanitize valgrind
+	just build32
+	just test32
+	just stress
+
 # Generate the GCC and Clang compilation databases, then run the seven-cell
 # green matrix from this project root.
 green:
@@ -155,10 +179,12 @@ green:
 	sh scripts/gen_compile_db clang build/clang/compile_commands.json
 	{{GREEN}} check
 
-# green-compliance gate plus the no-Unicode-codec and API-coverage audits.
+# green-compliance gate plus the no-Unicode-codec, API-coverage, and
+# portability audits.
 check: green
 	sh scripts/string89-audit.sh
 	sh scripts/api-coverage.sh
+	sh scripts/string89-portability-audit.sh
 
 # Lint shell scripts and check C/header formatting.
 lint:

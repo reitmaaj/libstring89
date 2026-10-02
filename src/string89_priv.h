@@ -18,10 +18,6 @@ int string89_priv_add(size_t a, size_t b, size_t *out);
  * overflow size_t. */
 size_t string89_priv_grow_cap(size_t cap, size_t need);
 
-/* 1 when src lies in [base, base + len). */
-int string89_priv_overlaps(const unsigned char *base, size_t len,
-                           const unsigned char *src);
-
 /* 1 when data/len is a representable empty-or-valid pair. */
 int string89_priv_data_ok(const unsigned char *data, size_t len);
 

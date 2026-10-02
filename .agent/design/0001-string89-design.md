@@ -106,15 +106,18 @@ Failure leaves the destination bit-for-bit semantically unchanged for
 
 ## Aliasing
 
-A source view may point into the destination buffer, including a whole-buffer
-view, a prefix, an interior slice, or a suffix. `append` uses `memmove`
-because the source range ends at or before the destination range.
-`insert` and `replace` may move the bytes that back the source; when the
-source overlaps the destination they are first copied to a temporary block
-(allocated through the same allocator). If that temporary allocation fails,
-the call returns `ENOMEM` and the destination is unchanged. When a
-reallocation moves the destination block, an aliased source pointer is
-recomputed from its offset before use.
+A source view passed to a mutating `string89_buf` operation must not refer
+into the destination buffer's own storage; the public header states this
+precondition and violating it gives undefined behavior. The library performs
+no overlap classification and no pointer ordering: with the source
+guaranteed external, `memcpy` is correct for every source copy.
+
+Internal movement within the destination buffer (the tail shift in `insert`,
+`erase`, and `replace`) uses `memmove` and remains overlap-safe.
+
+Callers that need self-appending copy the buffer into a temporary `string89`
+first, making the cost of aliasing explicit instead of hidden in provenance
+machinery inside `string89_view`.
 
 ## Growth
 

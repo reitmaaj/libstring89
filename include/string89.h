@@ -57,11 +57,17 @@ extern "C"
 
     /* ---- Allocator ----------------------------------------------------------
      *
-     * Owning values allocate through the caller-supplied allocator and never
-     * store it. A NULL allocator means the C library malloc/realloc/free. The
-     * allocator used to destroy a value MUST be the allocator that allocated
-     * it. A failed realloc leaves the original block owned by the value
-     * unchanged.
+     * A NULL allocator selects malloc/realloc/free from the C library.
+     *
+     * A non-NULL allocator must provide non-NULL malloc_fn, realloc_fn, and
+     * free_fn callbacks forming one allocation domain. Blocks returned by
+     * malloc_fn or realloc_fn must be acceptable to realloc_fn and free_fn.
+     *
+     * realloc_fn must preserve the original block when it returns NULL.
+     *
+     * Owning values do not retain the allocator. The allocator supplied to
+     * later mutation or destruction of a block must belong to the same
+     * allocation domain as the allocator that produced that block.
      */
 
     typedef void *(*string89_malloc_fn)(void *ctx, size_t size);
@@ -167,6 +173,15 @@ extern "C"
     /* ---- Mutable strings
      * ----------------------------------------------------- */
 
+    /*
+     * Unless stated otherwise, a source string89_view passed to a mutating
+     * string89_buf operation must not refer into storage owned by that same
+     * string89_buf. Violating this precondition gives undefined behavior.
+     *
+     * Internal movement within the destination buffer performed by the
+     * library remains overlap-safe.
+     */
+
     void string89_buf_init(string89_buf *s);
 
     /* Set len = 0; the allocation is retained. */
@@ -207,9 +222,22 @@ extern "C"
     int string89_buf_insert_cp(string89_buf *s, const string89_alloc *alloc,
                                size_t offset, unicode89_cp cp);
 
-    /* Transfer builder ownership into a finalized string. `out` must be an
-     * initialized empty string; `src` becomes an initialized empty buffer. No
-     * allocation, copying, or allocator call occurs. */
+    /*
+     * Transfer builder ownership into a finalized string.
+     *
+     * Preconditions:
+     *   - out and src point to distinct, non-overlapping objects;
+     *   - out is an initialized empty string: {NULL, 0};
+     *   - src is a valid initialized buffer.
+     *
+     * On success, out receives exactly src's allocation and logical length;
+     * src becomes {NULL, 0, 0}. No allocation, copy, free, or allocator
+     * callback occurs. The allocation domain associated with src transfers to
+     * out.
+     *
+     * If out is not empty, returns STRING89_EINVAL and leaves both objects
+     * unchanged.
+     */
     int string89_take(string89 *out, string89_buf *src);
 
 #ifdef __cplusplus

@@ -92,19 +92,28 @@ static void test_take_nul_and_large(void)
 
 static void test_take_nonempty_destination(void)
 {
+    string89_test_fault f;
     string89 s;
     string89_buf b;
     string89_view v;
     unsigned char *old;
+    unsigned char *bold;
+    size_t bcap;
+    long calls;
     int r;
 
+    string89_test_fault_init(&f, 0x74UL);
     string89_init(&s);
     string89_buf_init(&b);
-    r = string89_from_view(&s, NULL, string89_test_cview("dest"));
+    r = string89_from_view(&s, &f.alloc, string89_test_cview("dest"));
     string89_test_check_status(r, STRING89_OK, "take: dest setup");
     old = s.data;
-    r = string89_buf_append(&b, NULL, string89_test_cview("src"));
+    r = string89_buf_append(&b, &f.alloc, string89_test_cview("src"));
     string89_test_check_status(r, STRING89_OK, "take: source setup");
+    bold = b.data;
+    bcap = b.cap;
+    calls = f.calls;
+    string89_test_fault_fail_next(&f, 1);
     r = string89_take(&s, &b);
     string89_test_check_status(r, STRING89_EINVAL,
                                "take: non-empty destination");
@@ -112,9 +121,13 @@ static void test_take_nonempty_destination(void)
     v = string89_view_of(&s);
     string89_test_view_is(v, (const unsigned char *)"dest", 4,
                           "take: destination content");
-    string89_test_check(b.len == 3, "take: source unchanged");
-    string89_free(&s, NULL);
-    string89_buf_free(&b, NULL);
+    string89_test_check(b.data == bold, "take: source data unchanged");
+    string89_test_check(b.len == 3, "take: source len unchanged");
+    string89_test_check(b.cap == bcap, "take: source cap unchanged");
+    string89_test_check(f.calls == calls, "take: zero allocation calls");
+    string89_free(&s, &f.alloc);
+    string89_buf_free(&b, &f.alloc);
+    string89_test_check(string89_test_fault_leaked(&f) == 0, "take: no leak");
 }
 
 int main(void)

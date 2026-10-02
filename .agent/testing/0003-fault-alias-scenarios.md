@@ -15,32 +15,30 @@ SCENARIO take performs no allocation
   WHEN `string89_take` is called with the fault allocator armed to fail
   THEN the call succeeds and the allocator call counters do not change
 
-## Aliasing
+## Source/destination separation
 
-SCENARIO append self and subviews
-  GIVEN a buffer
-  WHEN a whole-buffer view, a prefix, an interior slice, or a suffix is
-    appended, once with spare capacity and once forcing reallocation
-  THEN the result matches the reference model and remains valid UTF-8
+SCENARIO external source mutation
+  GIVEN a destination buffer allocated through allocator A and a source
+    view whose backing block was allocated independently through allocator B
+  WHEN set, append, insert, and replace are each applied with spare capacity
+    and once forcing reallocation
+  THEN the operation succeeds, the destination matches the reference model
+    and remains valid UTF-8, the source bytes are unchanged, both allocators
+    report no leaked blocks, and neither reports a bad free
 
-SCENARIO insert self and subviews
-  GIVEN a buffer
-  WHEN a whole-buffer view, a prefix, an interior slice, or a suffix is
-    inserted at every boundary, once with spare capacity and once forcing
-    reallocation
-  THEN the result matches the reference model
+SCENARIO self-aliasing is outside the contract
+  GIVEN the mutable-string section of the public header
+  WHEN a source view derived from the destination buffer's own storage is
+    passed to set, append, insert, or replace
+  THEN the contract does not promise any defined result, and no test
+    exercises the case
 
-SCENARIO replace self and subviews
+SCENARIO internal movement remains overlap-safe
   GIVEN a buffer
-  WHEN the replacement aliases the region before, after, exactly at, or
-    spanning the removed range, with and without reallocation
-  THEN the result matches the reference model and no partial overlap is
-    observable
-
-SCENARIO set self and subviews
-  GIVEN a buffer
-  WHEN it is set from its own whole view, a prefix, or a suffix
-  THEN the result matches the reference model
+  WHEN erase and replace move the tail of the destination within the same
+    block
+  THEN the result matches the reference model without reading or writing
+    outside the block
 
 ## Checked arithmetic
 
@@ -73,9 +71,9 @@ SCENARIO metamorphic identities
   GIVEN generated strings and boundaries
   WHEN the identities `append(a, empty) == a`, `insert(a, i, empty) == a`,
     `erase(a, i, 0) == a`, `replace(a, i, 0, x) == insert(a, i, x)`,
-    `replace(a, i, n, empty) == erase(a, i, n)`, `set(a, view(a)) == a`,
-    `sub(a, 0, len(a)) == a`, `find(a, a, 0) == 0`, and
-    `find(a, empty, i) == i` are exercised
+    `replace(a, i, n, empty) == erase(a, i, n)`,
+    `set(a, copy(a)) == a`, `sub(a, 0, len(a)) == a`, `find(a, a, 0) == 0`,
+    and `find(a, empty, i) == i` are exercised
   THEN each identity holds
 
 ## Non-behavior
